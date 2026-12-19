@@ -21,9 +21,13 @@ for y in [y for y in years if not os.path.exists(f'{y-2000}data.csv')]:
 if not years:
     sys.exit('No data files found')
 
+PROJECTED = set()
+
 def load(year):
     df = pd.read_csv(f'{year-2000}data.csv')
     metric = df.columns[2]
+    if 'projected' in df.columns:
+        PROJECTED.add(year)
     df = df.assign(value=pd.to_numeric(df[metric], errors='coerce'), event_name=df['event'].str[4:])
     return metric, df.query('value > 0 and value.notna() and event not in @EXCLUDED_EVENTS')
 
@@ -53,7 +57,7 @@ def plot(dfs, metric):
                        arrowprops=dict(arrowstyle='->', connectionstyle='arc3,rad=0'))
 
     ax.set_xticklabels([l for _, l, _, _ in plot_data], rotation=45, ha='right')
-    ax.legend([Patch(facecolor=YEAR_COLORS[y], alpha=0.7) for y in dfs], [str(y) for y in dfs], loc='upper right')
+    ax.legend([Patch(facecolor=YEAR_COLORS[y], alpha=0.7) for y in dfs], [f'{y} (projected)' if y in PROJECTED else str(y) for y in dfs], loc='upper right')
     ax.set(xlabel='Event', ylabel=label, title=f'{label} Distribution')
     ax.grid(True, alpha=0.3)
     plt.tight_layout()
