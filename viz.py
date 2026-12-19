@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 
 # Usage: python viz.py [year ...] [--team N]   (default: every year from 2024-2027 with a {yy}data.csv)
-# --team N plots only the events team N attends, grouped by year, with the team's own rating marked.
+# Passing years writes e.g. fsm_2027_comparison.png. --team N plots only the events team N attends, grouped by year, with the team's own rating marked.
 # Years are grouped by metric: Statbotics norm_epa years share one graph, FSM years get their own
 # (FSM's scale is season-specific, so it can't share an axis with other years).
 YEAR_COLORS = {2024: '#d62728', 2025: '#1f77b4', 2026: '#2ca02c', 2027: '#ff7f0e'}
@@ -37,6 +37,8 @@ def load(year):
 
 def plot(dfs, metric):
     label, outfile = METRICS[metric]
+    if args:  # years chosen explicitly get their own file instead of overwriting the combined graph
+        outfile = outfile.replace('comparison_combined', '_'.join(map(str, dfs)) + '_comparison')
     if team:
         dfs = {y: df[df['event'].isin(df.loc[df['team_num'] == team, 'event'])] for y, df in dfs.items()}
         dfs = {y: df for y, df in dfs.items() if len(df)}
